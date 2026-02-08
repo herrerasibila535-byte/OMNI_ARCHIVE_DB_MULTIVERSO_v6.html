@@ -1,0 +1,280 @@
+<!-- =======================
+ OMNI ARCHIVE · v6
+ Videos MP4 + Logros + Reliquias
+======================== -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>OMNI ARCHIVE · Dragon Ball Multiverse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@300;400;700;900&family=Fira+Code:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+/* ========= VARIABLES ========= */
+:root{
+ --bg:#050508;
+ --glass:rgba(15,15,30,.75);
+ --border:rgba(255,255,255,.12);
+ --primary:#ffd166;
+ --accent:#00d2d3;
+ --danger:#ff4757;
+ --font-title:'Russo One',sans-serif;
+ --font-main:'Inter',sans-serif;
+ --font-tech:'Fira Code',monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font-family:var(--font-main);overflow-x:hidden}
+
+/* ========= FONDO ========= */
+.grid-bg{
+ position:fixed;inset:0;z-index:-2;
+ background:
+  linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+ background-size:32px 32px;
+}
+.glow{position:fixed;inset:0;z-index:-1;
+ background:radial-gradient(circle at 50% -20%,rgba(255,209,102,.18),transparent 70%);
+}
+
+/* ========= HERO ========= */
+.hero{min-height:80vh;display:flex;align-items:flex-end;padding:clamp(1.5rem,5vw,4rem);position:relative}
+.hero video,.hero img{
+ position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;opacity:.45;
+ mask-image:linear-gradient(to bottom,black 60%,transparent);
+}
+.hero h1{
+ font-family:var(--font-title);
+ font-size:clamp(3rem,12vw,7rem);
+ line-height:.9;
+ background:linear-gradient(#fff,#888);
+ -webkit-background-clip:text;color:transparent;
+}
+
+/* ========= CONTROLES ========= */
+.controls{
+ display:grid;grid-template-columns:1fr auto;
+ gap:1rem;padding:1.5rem clamp(1rem,5vw,4rem);
+}
+input,select{
+ background:var(--glass);border:1px solid var(--border);
+ padding:1rem;border-radius:12px;color:#fff;
+}
+
+/* ========= SCROLL ========= */
+.label{padding:1rem clamp(1rem,5vw,4rem);color:var(--primary);font-size:.75rem;font-weight:800}
+.scroll-x{
+ display:flex;gap:1.2rem;overflow-x:auto;
+ padding:0 clamp(1rem,5vw,4rem) 2rem;
+}
+.scroll-x::-webkit-scrollbar{display:none}
+
+/* ========= CARDS ========= */
+.card{
+ min-width:280px;height:160px;
+ border-radius:16px;overflow:hidden;
+ border:1px solid var(--border);
+ transition:.4s;position:relative;
+}
+.card:hover{transform:scale(1.05);box-shadow:0 0 25px rgba(255,209,102,.3)}
+.card video,.card img{width:100%;height:100%;object-fit:cover;opacity:.75}
+.card span{
+ position:absolute;bottom:0;width:100%;
+ padding:.6rem;
+ background:linear-gradient(transparent,rgba(0,0,0,.9));
+ font-size:.8rem;
+}
+
+/* ========= RELIQUIAS ========= */
+.relics{
+ margin:2rem clamp(1rem,5vw,4rem);
+ background:var(--glass);
+ border:1px solid var(--border);
+ border-radius:20px;
+ padding:2rem;
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+ gap:1rem;
+}
+.relic{
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:1rem;
+ text-align:center;
+ font-family:var(--font-tech);
+ opacity:.3;
+ transition:.4s;
+}
+.relic.unlocked{
+ opacity:1;
+ box-shadow:0 0 20px rgba(255,209,102,.4);
+ border-color:var(--primary);
+}
+.relic span{display:block;font-size:.65rem;margin-top:.5rem}
+
+/* ========= CRONISTA ========= */
+#cronista{
+ position:fixed;bottom:20px;left:50%;
+ transform:translateX(-50%);
+ background:rgba(0,0,0,.9);
+ border:1px solid var(--primary);
+ border-radius:16px;
+ padding:1.2rem;
+ max-width:600px;width:90%;
+ font-family:var(--font-tech);
+ color:var(--primary);
+ opacity:0;pointer-events:none;transition:.4s;
+}
+#cronista.active{opacity:1}
+
+/* ========= CORRUPCIÓN ========= */
+body.corrupt{animation:glitch .25s infinite;filter:hue-rotate(90deg) contrast(1.5)}
+@keyframes glitch{
+ 0%{transform:translate(0)}
+ 33%{transform:translate(-4px,2px)}
+ 66%{transform:translate(4px,-2px)}
+}
+
+@media(max-width:768px){
+ .controls{grid-template-columns:1fr}
+ .hero{min-height:60vh}
+}
+</style>
+</head>
+
+<body onkeydown="if(event.key.toLowerCase()==='s')exportFile()">
+
+<div class="grid-bg"></div><div class="glow"></div>
+
+<section class="hero">
+ <video id="heroVideo" autoplay muted loop playsinline>
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+ </video>
+ <div>
+  <h1 id="heroTitle">OMNI ARCHIVE</h1>
+  <p id="heroDesc">El Cronista observa todas las eras.</p>
+ </div>
+</section>
+
+<section class="controls">
+ <input id="search" placeholder="Buscar personaje o saga…" oninput="unlock('buscador')">
+ <select onchange="changeUniverse(this.value)">
+  <option value="ALL">🌌 Multiverso</option>
+  <option value="DB">🐉 Dragon Ball</option>
+  <option value="DBZ">⚡ Dragon Ball Z</option>
+  <option value="DBS">🔥 Dragon Ball Super</option>
+  <option value="GT">⚙️ Dragon Ball GT</option>
+ </select>
+</section>
+
+<div class="label">ARCHIVOS VISUALES</div>
+<div class="scroll-x" id="media"></div>
+
+<div class="label">RELIQUIAS DEL MULTIVERSO</div>
+<div class="relics" id="relics"></div>
+
+<div id="cronista"></div>
+
+<script>
+/* ========= DATA ========= */
+const VIDEOS={
+ DB:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+ DBZ:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm",
+ DBS:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+ GT:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"
+};
+
+const RELICS={
+ explorador:{name:"Ojo del Cronista",desc:"Usar el buscador"},
+ corrupto:{name:"Fragmento Corrupto",desc:"Activar corrupción"},
+ viajero:{name:"Ancla Temporal",desc:"Cambiar universo"},
+ archivista:{name:"Sello del Archivo",desc:"Exportar archivo"}
+};
+
+let unlocked=JSON.parse(localStorage.getItem("relics")||"{}");
+
+/* ========= INIT ========= */
+renderMedia();
+renderRelics();
+speak("El archivo ha despertado.");
+
+/* ========= MEDIA ========= */
+function renderMedia(){
+ media.innerHTML="";
+ Object.keys(VIDEOS).forEach(u=>{
+  media.innerHTML+=`
+   <div class="card">
+    <video autoplay muted loop playsinline>
+     <source src="${VIDEOS[u]}" type="video/mp4">
+    </video>
+    <span>${u}</span>
+   </div>`;
+ });
+}
+
+/* ========= RELIQUIAS ========= */
+function renderRelics(){
+ relics.innerHTML="";
+ for(let k in RELICS){
+  relics.innerHTML+=`
+   <div class="relic ${unlocked[k]?'unlocked':''}">
+    🜂
+    <strong>${RELICS[k].name}</strong>
+    <span>${RELICS[k].desc}</span>
+   </div>`;
+ }
+}
+
+/* ========= LOGROS ========= */
+function unlock(key){
+ if(unlocked[key])return;
+ unlocked[key]=true;
+ localStorage.setItem("relics",JSON.stringify(unlocked));
+ renderRelics();
+ speak("Reliquia obtenida: "+RELICS[key].name);
+}
+
+/* ========= UNIVERSOS ========= */
+function changeUniverse(u){
+ unlock("viajero");
+ document.getElementById("heroVideo").src=VIDEOS[u]||VIDEOS.DB;
+ speak("Universo ajustado: "+u);
+}
+
+/* ========= CRONISTA ========= */
+function speak(text){
+ cronista.classList.add("active");
+ cronista.textContent="";
+ let i=0;
+ const t=setInterval(()=>{
+  cronista.textContent+=text[i++];
+  if(i>=text.length){clearInterval(t);setTimeout(()=>cronista.classList.remove("active"),4000);}
+ },30);
+}
+
+/* ========= CORRUPCIÓN ========= */
+function corrupt(){
+ unlock("corrupto");
+ document.body.classList.add("corrupt");
+ speak("Las líneas temporales se fracturan…");
+ setTimeout(()=>document.body.classList.remove("corrupt"),2000);
+}
+document.addEventListener("dblclick",corrupt);
+
+/* ========= EXPORT ========= */
+function exportFile(){
+ unlock("archivista");
+ const blob=new Blob([document.documentElement.outerHTML],{type:"text/html"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="OMNI_ARCHIVE_EXPORT.html";
+ a.click();
+ speak("El archivo ha sido sellado.");
+}
+</script>
+</body>
+</html>
